@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fresh Fruit Juice & More</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #ff7b00;
+            --primary-dark: #e56d00;
+            --secondary: #4caf50;
+            --light: #f9f9f9;
+            --dark: #333;
+            --gray: #777;
+            --light-gray: #f1f1f1;
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+            --radius: 12px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 20px 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+            font-size: 2.5rem;
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .logo span {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .cart-icon {
+            position: relative;
+            font-size: 1.8rem;
+            cursor: pointer;
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background-color: var(--secondary);
+            color: white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .categories {
+            display: flex;
+            overflow-x: auto;
+            gap: 15px;
+            padding: 15px 0;
+            margin-bottom: 20px;
+            scrollbar-width: thin;
+        }
+        
+        .category-btn {
+            background: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+        
+        .category-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .menu-section {
+            margin-bottom: 40px;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .menu-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .menu-item {
+            background: white;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+        }
+        
+        .menu-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        .item-content {
+            padding: 20px;
+        }
+        
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        
+        .item-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .item-price {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+        
+        .item-description {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        
+        .item-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .quantity-btn {
+            background: var(--light-gray);
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .quantity {
+            font-weight: 600;
+            min-width: 30px;
+            text-align: center;
+        }
+        
+        .add-to-cart {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .add-to-cart:hover {
+            background: var(--primary-dark);
+        }
+        
+        /* Cart Modal */
+        .cart-modal {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            transition: right 0.4s ease;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .cart-modal.open {
+            right: 0;
+        }
+        
+        .cart-header {
+            padding: 20px;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .close-cart {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .cart-items {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .cart-item-info {
+            flex: 1;
+        }
+        
+        .cart-item-name {
+            font-weight: 600;
+        }
+        
+        .cart-item-price {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .cart-footer {
+            padding: 20px;
+            border-top: 1px solid var(--light-gray);
+        }
+        
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        
+        .checkout-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .checkout-btn:hover {
+            background: #3d8b40;
+        }
+        
+        /* Payment Modal */
+        .payment-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .payment-modal.open {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .payment-content {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        
+        .payment-header {
+            padding: 20px;
+            background: var(--primary);
+            color: white;
+            text-align: center;
+        }
+        
+        .payment-body {
+            padding: 30px;
+        }
+        
+        .upi-id {
+            background: var(--light-gray);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 20px 0;
+            letter-spacing: 1px;
+        }
+        
+        .payment-actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .payment-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .confirm-payment {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .cancel-payment {
+            background: var(--light-gray);
+            color: var(--dark);
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .empty-cart {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray);
+        }
+        
+        .empty-cart i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        @media (max-width: 768px) {
+            .menu-items {
+                grid-template-columns: 1fr;
+            }
+            
+            .cart-modal {
+                max-width: 100%;
+            }
+            
+            .logo h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-glass-cheers"></i>
+                    <div>
+                        <h1>Fresh Fruit Juice & More</h1>
+                        <span>100% Natural & Refreshing</span>
+                    </div>
+                </div>
+                <div class="cart-icon" id="cartIcon">
+                    <i class="fas fa-shopping-cart"></i>
+                    <div class="cart-count">0</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="categories">
+            <button class="category-btn active" data-category="juice">Fresh Juice</button>
+            <button class="category-btn" data-category="salad">Fruit Salads</button>
+            <button class="category-btn" data-category="malai">Malai Specials</button>
+            <button class="category-btn" data-category="shake">Shakes & More</button>
+            <button class="category-btn" data-category="lassi">Lassi</button>
+        </div>
+
+        <!-- Fresh Fruit Juice Section -->
+        <div class="menu-section" id="juice-section">
+            <h2 class="section-title"><i class="fas fa-glass-whiskey"></i> Fresh Fruit Juice</h2>
+            <div class="menu-items">
+                <!-- Juice items will be dynamically added here -->
+            </div>
+        </div>
+
+        <!-- Fruit Salad Section -->
+        <div class="menu-section" id="salad-section" style="display: none;">
+            <h2 class="section-title"><i class="fas fa-apple-alt"></i> Fruit Salads</h2>
+            <div class="menu-items">
+                <!-- Salad items will be dynamically added here -->
+            </div>
+        </div>
+
+        <!-- Malai Specials Section -->
+        <div class="menu-section" id="malai-section" style="display: none;">
+            <h2 class="section-title"><i class="fas fa-ice-cream"></i> Malai Specials</h2>
+            <div class="menu-items">
+                <!-- Malai items will be dynamically added here -->
+            </div>
+        </div>
+
+        <!-- Shakes Section -->
+        <div class="menu-section" id="shake-section" style="display: none;">
+            <h2 class="section-title"><i class="fas fa-blender"></i> Shakes & More</h2>
+            <div class="menu-items">
+                <!-- Shake items will be dynamically added here -->
+            </div>
+        </div>
+
+        <!-- Lassi Section -->
+        <div class="menu-section" id="lassi-section" style="display: none;">
+            <h2 class="section-title"><i class="fas fa-glass-whiskey"></i> Summer Special Lassi</h2>
+            <div class="menu-items">
+                <!-- Lassi items will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Modal -->
+    <div class="cart-modal" id="cartModal">
+        <div class="cart-header">
+            <h2>Your Order</h2>
+            <button class="close-cart" id="closeCart"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <!-- Cart items will be dynamically added here -->
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Total:</span>
+                <span id="cartTotal">₹0</span>
+            </div>
+            <button class="checkout-btn" id="checkoutBtn">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="payment-modal" id="paymentModal">
+        <div class="payment-content">
+            <div class="payment-header">
+                <h2>UPI Payment</h2>
+            </div>
+            <div class="payment-body">
+                <p>Please complete your payment using the UPI ID below:</p>
+                <div class="upi-id">8317581308@ybl</div>
+                <p>After payment, please share the screenshot for confirmation.</p>
+                <div class="payment-actions">
+                    <button class="payment-btn cancel-payment" id="cancelPayment">Cancel</button>
+                    <button class="payment-btn confirm-payment" id="confirmPayment">I've Paid</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay"></div>
+
+    <script>
+        // Menu Data
+        const menuData = {
+            juice: [
+                { id: 1, name: "Mosambi", price: 70, description: "Fresh sweet lime juice" },
+                { id: 2, name: "Pineapple", price: 70, description: "Tangy pineapple delight" },
+                { id: 3, name: "Grape", price: 70, description: "Rich grape extract" },
+                { id: 4, name: "Watermelon", price: 70, description: "Refreshing watermelon juice" },
+                { id: 5, name: "Muskmelon", price: 70, description: "Sweet muskmelon nectar" },
+                { id: 6, name: "Cocktail", price: 90, description: "Mixed fruit combination" },
+                { id: 7, name: "Apple", price: 80, description: "Crisp apple juice" },
+                { id: 8, name: "Kiwi", price: 150, description: "Exotic kiwi refreshment" },
+                { id: 9, name: "Chickoo", price: 80, description: "Creamy chickoo delight" },
+                { id: 10, name: "Papaya", price: 70, description: "Healthy papaya juice" },
+                { id: 11, name: "Pomegranate (Anar)", price: 80, description: "Antioxidant rich pomegranate" },
+                { id: 12, name: "Ganga Jamuna", price: 80, description: "Special mixed fruit juice" },
+                { id: 13, name: "Orange", price: 70, description: "Vitamin C rich orange juice" },
+                { id: 14, name: "Carrot", price: 60, description: "Healthy carrot juice" },
+                { id: 15, name: "Beetroot", price: 70, description: "Nutritious beetroot juice" },
+                { id: 16, name: "ABC", price: 90, description: "Apple, Beetroot, Carrot combo" }
+            ],
+            salad: [
+                { id: 17, name: "Fruit Salad", price: 120, description: "Mixed fresh fruits" },
+                { id: 18, name: "Fruit Punch", price: 140, description: "Tropical fruit mix" },
+                { id: 19, name: "Fruit Salad with Dry Fruits", price: 150, description: "Fruit salad with nuts" },
+                { id: 20, name: "Dry Fruit Malai Salad", price: 200, description: "Premium dry fruit salad" },
+                { id: 21, name: "Fruit Bowl", price: 90, description: "Seasonal fruit bowl" }
+            ],
+            malai: [
+                { id: 22, name: "Mulberry Malai", price: 130, description: "Creamy mulberry delight" },
+                { id: 23, name: "Mango Malai", price: 130, description: "Royal mango treat" },
+                { id: 24, name: "Strawberry Malai", price: 120, description: "Sweet strawberry cream" },
+                { id: 25, name: "Mix Fruit Malai", price: 150, description: "Assorted fruits with cream" },
+                { id: 26, name: "Dry Fruit Malai", price: 180, description: "Rich dry fruit cream" },
+                { id: 27, name: "Sitaphal Malai", price: 130, description: "Custard apple cream" },
+                { id: 28, name: "Special Fruit Dry Fruit Malai", price: 250, description: "Premium fruit and nut cream" },
+                { id: 29, name: "Chickoo Malai", price: 130, description: "Creamy chickoo delight" },
+                { id: 30, name: "Anjeer Malai", price: 200, description: "Fig cream special" }
+            ],
+            shake: [
+                { id: 31, name: "Anjeer Shake", price: 150, description: "Fig milkshake" },
+                { id: 32, name: "Badam Shake", price: 150, description: "Almond milkshake" },
+                { id: 33, name: "Kaju Shake", price: 150, description: "Cashew milkshake" },
+                { id: 34, name: "Kaju Anjeer Shake", price: 200, description: "Cashew fig combo" },
+                { id: 35, name: "Badam Anjeer Shake", price: 200, description: "Almond fig delight" },
+                { id: 36, name: "Dry Fruit Mixed Shake", price: 300, description: "Premium dry fruit shake" },
+                { id: 37, name: "Apple Shake", price: 90, description: "Fresh apple milkshake" },
+                { id: 38, name: "Mango Shake", price: 80, description: "Seasonal mango delight" },
+                { id: 39, name: "Chocolate Shake", price: 100, description: "Rich chocolate treat" },
+                { id: 40, name: "Vanilla Shake", price: 80, description: "Classic vanilla milkshake" },
+                { id: 41, name: "Oreo Shake", price: 110, description: "Cookie & cream delight" },
+                { id: 42, name: "Strawberry Banana Shake", price: 130, description: "Berry banana combo" }
+            ],
+            lassi: [
+                { id: 43, name: "Plain Lassi", price: 70, description: "Traditional yogurt drink" },
+                { id: 44, name: "Special Lassi", price: 90, description: "Sweetened spiced lassi" },
+                { id: 45, name: "Strawberry Lassi", price: 90, description: "Fruity strawberry lassi" },
+                { id: 46, name: "Dry Fruit Lassi", price: 100, description: "Nutty lassi delight" },
+                { id: 47, name: "Mango Lassi", price: 90, description: "Mango yogurt refreshment" },
+                { id: 48, name: "Pista Lassi", price: 100, description: "Pistachio flavored lassi" },
+                { id: 49, name: "Kesar Pista Lassi", price: 140, description: "Saffron pistachio special" },
+                { id: 50, name: "Kesar Badam Lassi", price: 140, description: "Saffron almond delight" },
+                { id: 51, name: "Banana Lassi", price: 90, description: "Creamy banana lassi" },
+                { id: 52, name: "Blueberry Lassi", price: 100, description: "Antioxidant rich blueberry" },
+                { id: 53, name: "Black Currant Lassi", price: 90, description: "Tangy black currant lassi" },
+                { id: 54, name: "Pineapple Lassi", price: 90, description: "Tropical pineapple lassi" }
+            ]
+        };
+
+        // Cart state
+        let cart = [];
+        
+        // DOM Elements
+        const cartIcon = document.getElementById('cartIcon');
+        const cartModal = document.getElementById('cartModal');
+        const closeCart = document.getElementById('closeCart');
+        const cartItems = document.getElementById('cartItems');
+        const cartTotal = document.getElementById('cartTotal');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+        const paymentModal = document.getElementById('paymentModal');
+        const cancelPayment = document.getElementById('cancelPayment');
+        const confirmPayment = document.getElementById('confirmPayment');
+        const overlay = document.getElementById('overlay');
+        const categoryBtns = document.querySelectorAll('.category-btn');
+        const menuSections = document.querySelectorAll('.menu-section');
+
+        // Initialize the menu
+        function initializeMenu() {
+            for (const category in menuData) {
+                const section = document.getElementById(`${category}-section`);
+                const menuItemsContainer = section.querySelector('.menu-items');
+                
+                menuData[category].forEach(item => {
+                    const menuItem = document.createElement('div');
+                    menuItem.className = 'menu-item';
+                    menuItem.innerHTML = `
+                        <div class="item-content">
+                            <div class="item-header">
+                                <div class="item-name">${item.name}</div>
+                                <div class="item-price">₹${item.price}</div>
+                            </div>
+                            <div class="item-description">${item.description}</div>
+                            <div class="item-footer">
+                                <div class="quantity-controls">
+                                    <button class="quantity-btn minus" data-id="${item.id}">-</button>
+                                    <span class="quantity" data-id="${item.id}">0</span>
+                                    <button class="quantity-btn plus" data-id="${item.id}">+</button>
+                                </div>
+                                <button class="add-to-cart" data-id="${item.id}">Add to Cart</button>
+                            </div>
+                        </div>
+                    `;
+                    menuItemsContainer.appendChild(menuItem);
+                });
+            }
+            
+            // Add event listeners to menu items
+            document.querySelectorAll('.add-to-cart').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const itemId = parseInt(e.target.getAttribute('data-id'));
+                    addToCart(itemId);
+                });
+            });
+            
+            document.querySelectorAll('.quantity-btn.plus').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const itemId = parseInt(e.target.getAttribute('data-id'));
+                    increaseQuantity(itemId);
+                });
+            });
+            
+            document.querySelectorAll('.quantity-btn.minus').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const itemId = parseInt(e.target.getAttribute('data-id'));
+                    decreaseQuantity(itemId);
+                });
+            });
+        }
+
+        // Category switching
+        categoryBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const category = btn.getAttribute('data-category');
+                
+                // Update active button
+                categoryBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                // Show corresponding section
+                menuSections.forEach(section => {
+                    section.style.display = 'none';
+                });
+                document.getElementById(`${category}-section`).style.display = 'block';
+            });
+        });
+
+        // Cart functions
+        function addToCart(itemId) {
+            const item = findItemById(itemId);
+            if (!item) return;
+            
+            const existingItem = cart.find(cartItem => cartItem.id === itemId);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    id: item.id,
+                    name: item.name,
+                    price: item.price,
+                    quantity: 1
+                });
+            }
+            
+            updateCartUI();
+            updateQuantityDisplay(itemId);
+        }
+
+        function increaseQuantity(itemId) {
+            const item = cart.find(item => item.id === itemId);
+            if (item) {
+                item.quantity += 1;
+                updateCartUI();
+                updateQuantityDisplay(itemId);
+            }
+        }
+
+        function decreaseQuantity(itemId) {
+            const itemIndex = cart.findIndex(item => item.id === itemId);
+            if (itemIndex !== -1) {
+                if (cart[itemIndex].quantity > 1) {
+                    cart[itemIndex].quantity -= 1;
+                } else {
+                    cart.splice(itemIndex, 1);
+                }
+                updateCartUI();
+                updateQuantityDisplay(itemId);
+            }
+        }
+
+        function updateQuantityDisplay(itemId) {
+            const quantityElement = document.querySelector(`.quantity[data-id="${itemId}"]`);
+            const cartItem = cart.find(item => item.id === itemId);
+            quantityElement.textContent = cartItem ? cartItem.quantity : '0';
+        }
+
+        function updateCartUI() {
+            const cartCount = document.querySelector('.cart-count');
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = totalItems;
+            
+            // Update cart items
+            cartItems.innerHTML = '';
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = `
+                    <div class="empty-cart">
+                        <i class="fas fa-shopping-cart"></i>
+                        <p>Your cart is empty</p>
+                        <p>Add some delicious items!</p>
+                    </div>
+                `;
+            } else {
+                cart.forEach(item => {
+                    const cartItemElement = document.createElement('div');
+                    cartItemElement.className = 'cart-item';
+                    cartItemElement.innerHTML = `
+                        <div class="cart-item-info">
+                            <div class="cart-item-name">${item.name}</div>
+                            <div class="cart-item-price">₹${item.price} x ${item.quantity}</div>
+                        </div>
+                        <div class="cart-item-controls">
+                            <button class="quantity-btn minus" data-id="${item.id}">-</button>
+                            <span class="quantity">${item.quantity}</span>
+                            <button class="quantity-btn plus" data-id="${item.id}">+</button>
+                        </div>
+                    `;
+                    cartItems.appendChild(cartItemElement);
+                });
+                
+                // Add event listeners to cart item controls
+                cartItems.querySelectorAll('.quantity-btn.plus').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const itemId = parseInt(e.target.getAttribute('data-id'));
+                        increaseQuantity(itemId);
+                    });
+                });
+                
+                cartItems.querySelectorAll('.quantity-btn.minus').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const itemId = parseInt(e.target.getAttribute('data-id'));
+                        decreaseQuantity(itemId);
+                    });
+                });
+            }
+            
+            // Update total
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            cartTotal.textContent = `₹${total}`;
+        }
+
+        function findItemById(itemId) {
+            for (const category in menuData) {
+                const item = menuData[category].find(item => item.id === itemId);
+                if (item) return item;
+            }
+            return null;
+        }
+
+        // Modal controls
+        cartIcon.addEventListener('click', () => {
+            cartModal.classList.add('open');
+            overlay.classList.add('active');
+        });
+
+        closeCart.addEventListener('click', () => {
+            cartModal.classList.remove('open');
+            overlay.classList.remove('active');
+        });
+
+        checkoutBtn.addEventListener('click', () => {
+            if (cart.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+            
+            cartModal.classList.remove('open');
+            paymentModal.classList.add('open');
+        });
+
+        cancelPayment.addEventListener('click', () => {
+            paymentModal.classList.remove('open');
+            overlay.classList.remove('active');
+        });
+
+        confirmPayment.addEventListener('click', () => {
+            alert('Thank you for your order! Please share the payment screenshot.');
+            cart = [];
+            updateCartUI();
+            updateAllQuantityDisplays();
+            paymentModal.classList.remove('open');
+            overlay.classList.remove('active');
+        });
+
+        overlay.addEventListener('click', () => {
+            cartModal.classList.remove('open');
+            paymentModal.classList.remove('open');
+            overlay.classList.remove('active');
+        });
+
+        function updateAllQuantityDisplays() {
+            document.querySelectorAll('.quantity').forEach(element => {
+                element.textContent = '0';
+            });
+        }
+
+        // Initialize the app
+        initializeMenu();
+    </script>
+</body>
+</html>
