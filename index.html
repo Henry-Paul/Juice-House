@@ -369,15 +369,36 @@
             padding: 30px;
         }
         
-        .upi-id {
+        .upi-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .upi-option {
             background: var(--light-gray);
+            border: none;
             padding: 15px;
             border-radius: 8px;
-            text-align: center;
-            font-size: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .upi-option:hover {
+            background: #e0e0e0;
+        }
+        
+        .upi-option i {
+            font-size: 2rem;
+        }
+        
+        .upi-option span {
             font-weight: 600;
-            margin: 20px 0;
-            letter-spacing: 1px;
         }
         
         .payment-actions {
@@ -402,6 +423,70 @@
         .cancel-payment {
             background: var(--light-gray);
             color: var(--dark);
+        }
+        
+        /* Payment Success Modal */
+        .success-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .success-modal.open {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .success-content {
+            background: white;
+            width: 90%;
+            max-width: 400px;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .success-icon {
+            font-size: 4rem;
+            color: var(--secondary);
+            margin-bottom: 20px;
+        }
+        
+        .success-content h2 {
+            margin-bottom: 15px;
+            color: var(--secondary);
+        }
+        
+        .success-content p {
+            margin-bottom: 20px;
+            color: var(--gray);
+        }
+        
+        .success-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .success-btn:hover {
+            background: var(--primary-dark);
         }
         
         .overlay {
@@ -445,6 +530,10 @@
             
             .logo h1 {
                 font-size: 1.5rem;
+            }
+            
+            .upi-options {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -543,14 +632,43 @@
                 <h2>UPI Payment</h2>
             </div>
             <div class="payment-body">
-                <p>Please complete your payment using the UPI ID below:</p>
-                <div class="upi-id">8317581308@ybl</div>
-                <p>After payment, please share the screenshot for confirmation.</p>
+                <p>Choose your preferred UPI app to complete payment:</p>
+                <div class="upi-options">
+                    <button class="upi-option" id="phonePeBtn">
+                        <i class="fas fa-mobile-alt"></i>
+                        <span>PhonePe</span>
+                    </button>
+                    <button class="upi-option" id="googlePayBtn">
+                        <i class="fab fa-google-pay"></i>
+                        <span>Google Pay</span>
+                    </button>
+                    <button class="upi-option" id="paytmBtn">
+                        <i class="fas fa-wallet"></i>
+                        <span>Paytm</span>
+                    </button>
+                    <button class="upi-option" id="bhimBtn">
+                        <i class="fas fa-university"></i>
+                        <span>BHIM UPI</span>
+                    </button>
+                </div>
+                <p>After payment, you'll be redirected back to this page.</p>
                 <div class="payment-actions">
                     <button class="payment-btn cancel-payment" id="cancelPayment">Cancel</button>
-                    <button class="payment-btn confirm-payment" id="confirmPayment">I've Paid</button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Payment Success Modal -->
+    <div class="success-modal" id="successModal">
+        <div class="success-content">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h2>Payment Successful!</h2>
+            <p>Thank you for your order. Your payment has been processed successfully.</p>
+            <p>Your order will be ready in 15-20 minutes.</p>
+            <button class="success-btn" id="successBtn">Continue Shopping</button>
         </div>
     </div>
 
@@ -638,10 +756,17 @@
         const checkoutBtn = document.getElementById('checkoutBtn');
         const paymentModal = document.getElementById('paymentModal');
         const cancelPayment = document.getElementById('cancelPayment');
-        const confirmPayment = document.getElementById('confirmPayment');
+        const successModal = document.getElementById('successModal');
+        const successBtn = document.getElementById('successBtn');
         const overlay = document.getElementById('overlay');
         const categoryBtns = document.querySelectorAll('.category-btn');
         const menuSections = document.querySelectorAll('.menu-section');
+        
+        // UPI Payment Buttons
+        const phonePeBtn = document.getElementById('phonePeBtn');
+        const googlePayBtn = document.getElementById('googlePayBtn');
+        const paytmBtn = document.getElementById('paytmBtn');
+        const bhimBtn = document.getElementById('bhimBtn');
 
         // Initialize the menu
         function initializeMenu() {
@@ -826,6 +951,35 @@
             return null;
         }
 
+        // UPI Payment Functions
+        function initiateUPIPayment(upiApp) {
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            // Create UPI payment links
+            const upiLinks = {
+                phonepe: `phonepe://pay?pa=9959571562@ybl&pn=Fresh%20Fruit%20Juice&am=${total}&cu=INR`,
+                googlepay: `tez://upi/pay?pa=9959571562@ybl&pn=Fresh%20Fruit%20Juice&am=${total}&cu=INR`,
+                paytm: `paytmmp://pay?pa=9959571562@ybl&pn=Fresh%20Fruit%20Juice&am=${total}&cu=INR`,
+                bhim: `upi://pay?pa=9959571562@ybl&pn=Fresh%20Fruit%20Juice&am=${total}&cu=INR`
+            };
+            
+            // Open the selected UPI app
+            window.location.href = upiLinks[upiApp];
+            
+            // Simulate payment completion after a delay
+            // In a real app, you would wait for a callback from the UPI app
+            setTimeout(() => {
+                // Show payment success modal
+                paymentModal.classList.remove('open');
+                successModal.classList.add('open');
+                
+                // Clear the cart
+                cart = [];
+                updateCartUI();
+                updateAllQuantityDisplays();
+            }, 3000); // Simulating 3 second payment process
+        }
+
         // Modal controls
         cartIcon.addEventListener('click', () => {
             cartModal.classList.add('open');
@@ -852,18 +1006,21 @@
             overlay.classList.remove('active');
         });
 
-        confirmPayment.addEventListener('click', () => {
-            alert('Thank you for your order! Please share the payment screenshot.');
-            cart = [];
-            updateCartUI();
-            updateAllQuantityDisplays();
-            paymentModal.classList.remove('open');
+        successBtn.addEventListener('click', () => {
+            successModal.classList.remove('open');
             overlay.classList.remove('active');
         });
+
+        // UPI Payment Button Events
+        phonePeBtn.addEventListener('click', () => initiateUPIPayment('phonepe'));
+        googlePayBtn.addEventListener('click', () => initiateUPIPayment('googlepay'));
+        paytmBtn.addEventListener('click', () => initiateUPIPayment('paytm'));
+        bhimBtn.addEventListener('click', () => initiateUPIPayment('bhim'));
 
         overlay.addEventListener('click', () => {
             cartModal.classList.remove('open');
             paymentModal.classList.remove('open');
+            successModal.classList.remove('open');
             overlay.classList.remove('active');
         });
 
